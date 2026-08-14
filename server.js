@@ -204,6 +204,7 @@ async function publishChallenge(req, res) {
     if (enqueue && state.challenge && state.winner) {
       state.previousWinner = state.winner;
       state.challenge = uploaded;
+      state.players = [];
       state.winner = null;
     } else if (enqueue && state.challenge) {
       state.queue.push(uploaded);
