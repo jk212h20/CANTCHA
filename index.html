@@ -8,32 +8,20 @@
   </head>
   <body>
     <main class="page">
-      <div class="topline">
-        <p class="brand">CANTCHA</p>
-        <p id="player" class="player">Joining…</p>
-      </div>
-      <h1>See what it was meant to be.</h1>
-      <p class="lede">The video follows a sentence with a one-letter typo. Enter the missing intended word—not the wrong thing you can see.</p>
+      <h1>CANTCHA</h1>
 
-      <section class="card" aria-label="Two-player challenge">
-        <div class="clip">
-          <video id="clip" playsinline muted loop controls preload="auto"></video>
-          <p class="hint">4 seconds. Sound off on purpose.</p>
-        </div>
-
-        <p id="race" class="race" role="status">Finding the newest challenge…</p>
+      <section class="card" aria-label="CANTCHA challenge">
+        <video id="clip" playsinline muted loop controls preload="auto"></video>
 
         <form id="form" autocomplete="off" hidden>
-          <label for="guess">What should the sentence have said?</label>
-          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="the intended word" required aria-describedby="answer-help" />
-          <button type="submit">Answer</button>
+          <label for="guess">Intended word</label>
+          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" required />
+          <button type="submit">Submit</button>
         </form>
 
-        <p id="answer-help" class="answer-help">Enter the one-letter repair that restores the natural intended sentence. Do not simply name the wrong action or object shown.</p>
+        <p id="race" class="race" aria-live="polite"></p>
         <p id="status" class="status" aria-live="polite"></p>
       </section>
-
-      <p class="fine">One global challenge. Two visitors. First correct repair wins. A new upload resets the race for both players.</p>
     </main>
     <script src="./app.js"></script>
   </body>

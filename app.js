@@ -3,7 +3,6 @@ const guess = document.getElementById("guess");
 const status = document.getElementById("status");
 const clip = document.getElementById("clip");
 const race = document.getElementById("race");
-const player = document.getElementById("player");
 const submit = form.querySelector("button");
 
 const PLAYER_KEY = "cantcha.player.v1";
@@ -39,15 +38,13 @@ function render(data) {
   current = data;
 
   if (!data.challenge) {
-    player.textContent = "Waiting for a challenge";
-    race.textContent = "A new video will appear here when it is published.";
+    race.textContent = "Waiting for a challenge…";
     clip.removeAttribute("src");
     form.hidden = true;
     return;
   }
 
   form.hidden = false;
-  player.textContent = data.player.slot ? `You are ${data.player.label}` : "You are spectating";
   if (data.player.slot == null) {
     race.textContent = "Two players have already joined this round.";
     guess.disabled = true;

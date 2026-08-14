@@ -24,42 +24,18 @@ html, body {
 .page {
   width: min(520px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 2.4rem 0 3.5rem;
-}
-
-.topline {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.brand {
-  margin: 0 0 .4rem;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  font-size: .72rem;
-  color: var(--accent);
+  padding: 2rem 0 3.5rem;
 }
 
 h1 {
-  margin: 0 0 .45rem;
-  font-size: 1.85rem;
-  letter-spacing: -.03em;
+  margin: 0 0 1.5rem;
+  color: var(--accent);
+  font-size: clamp(2.7rem, 11vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: .15em;
+  text-align: center;
+  text-indent: .15em;
 }
-
-.lede, .fine, .hint, .answer-help, .status, .player {
-  color: var(--muted);
-}
-
-.player {
-  margin: 0;
-  font-size: .78rem;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
-.lede { margin: 0 0 1.4rem; }
 
 .card {
   background: var(--card);
@@ -68,45 +44,32 @@ h1 {
   padding: 1rem;
 }
 
-.clip video {
+video {
   display: block;
   width: 100%;
-  max-height: 62vh;
+  max-height: 68vh;
   object-fit: contain;
   background: #000;
   border-radius: 10px;
 }
 
-.hint {
-  margin: .55rem 0 1rem;
-  font-size: .85rem;
-}
-
-.race {
-  margin: 0 0 1rem;
-  border-left: 3px solid var(--accent);
-  padding: .15rem 0 .15rem .75rem;
-  color: var(--ink);
-  font-weight: 600;
-}
-
 form {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: .55rem;
-  align-items: end;
+  align-items: center;
+  margin-top: 1rem;
 }
 
 label {
-  grid-column: 1 / -1;
-  font-size: .78rem;
-  letter-spacing: .04em;
-  text-transform: uppercase;
   color: var(--muted);
+  font-size: .82rem;
+  white-space: nowrap;
 }
 
 input {
   width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   background: #0f1418;
   color: var(--ink);
@@ -121,7 +84,7 @@ button {
   background: var(--accent);
   color: #111;
   font: 700 14px/1 "IBM Plex Sans", sans-serif;
-  padding: .78rem .95rem;
+  padding: .82rem .95rem;
   cursor: pointer;
 }
 
@@ -130,24 +93,25 @@ button:disabled, input:disabled {
   opacity: .6;
 }
 
-.answer-help {
+.race, .status {
+  min-height: 0;
   margin: .65rem 0 0;
-  font-size: .82rem;
+  text-align: center;
+  font-size: .9rem;
 }
 
-.status {
-  min-height: 1.4em;
-  margin: .65rem 0 0;
-}
-
+.race:empty, .status:empty { display: none; }
+.race { color: var(--muted); }
 .status.ok { color: var(--ok); }
 .status.no { color: var(--no); }
 
-.fine {
-  margin: 1.2rem 0 0;
-  font-size: .82rem;
-}
+@media (max-width: 420px) {
+  form {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .4rem;
+  }
 
-@media (max-width: 520px) {
-  form { grid-template-columns: 1fr; }
+  label { font-size: .72rem; }
+  input { padding-inline: .55rem; }
+  button { padding-inline: .65rem; }
 }
