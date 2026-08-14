@@ -8,29 +8,32 @@
   </head>
   <body>
     <main class="page">
-      <p class="brand">CANTCHA</p>
-      <h1>Confirm you are human</h1>
-      <p class="lede">Watch the clip. One word is wrong. Type the word that should be there instead.</p>
+      <div class="topline">
+        <p class="brand">CANTCHA</p>
+        <p id="player" class="player">Joining…</p>
+      </div>
+      <h1>See what it was meant to be.</h1>
+      <p class="lede">The video follows a sentence with a one-letter typo. Enter the missing intended word—not the wrong thing you can see.</p>
 
-      <section class="card" aria-label="Verification">
+      <section class="card" aria-label="Two-player challenge">
         <div class="clip">
-          <video id="clip" playsinline muted loop controls preload="auto">
-            <source src="./clip.mp4" type="video/mp4" />
-          </video>
+          <video id="clip" playsinline muted loop controls preload="auto"></video>
           <p class="hint">4 seconds. Sound off on purpose.</p>
         </div>
 
-        <form id="form" autocomplete="off">
-          <label for="guess">The intended word</label>
-          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="what should it say?" required aria-describedby="answer-help" />
-          <button type="submit">Verify</button>
+        <p id="race" class="race" role="status">Finding the newest challenge…</p>
+
+        <form id="form" autocomplete="off" hidden>
+          <label for="guess">What should the sentence have said?</label>
+          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="the intended word" required aria-describedby="answer-help" />
+          <button type="submit">Answer</button>
         </form>
 
-        <p id="answer-help" class="answer-help">Do not copy the incorrect word shown in the video. Enter the word it was meant to show.</p>
-        <p id="status" class="status" role="status"></p>
+        <p id="answer-help" class="answer-help">Example: if the scene shows someone kicking ice cream but the natural sentence was “a toddler licking an ice cream cone,” enter <strong>licking</strong>.</p>
+        <p id="status" class="status" aria-live="polite"></p>
       </section>
 
-      <p class="fine">A new kind of captcha. Completely Automated Public Turing test to tell Computers and Humans Apart, except the computer already failed the spelling.</p>
+      <p class="fine">One global challenge. Two visitors. First correct repair wins. A new upload resets the race for both players.</p>
     </main>
     <script src="./app.js"></script>
   </body>

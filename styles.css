@@ -27,6 +27,13 @@ html, body {
   padding: 2.4rem 0 3.5rem;
 }
 
+.topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .brand {
   margin: 0 0 .4rem;
   letter-spacing: .22em;
@@ -41,8 +48,15 @@ h1 {
   letter-spacing: -.03em;
 }
 
-.lede, .fine, .hint, .answer-help, .status {
+.lede, .fine, .hint, .answer-help, .status, .player {
   color: var(--muted);
+}
+
+.player {
+  margin: 0;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 
 .lede { margin: 0 0 1.4rem; }
@@ -66,6 +80,14 @@ h1 {
 .hint {
   margin: .55rem 0 1rem;
   font-size: .85rem;
+}
+
+.race {
+  margin: 0 0 1rem;
+  border-left: 3px solid var(--accent);
+  padding: .15rem 0 .15rem .75rem;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 form {
@@ -101,6 +123,11 @@ button {
   font: 700 14px/1 "IBM Plex Sans", sans-serif;
   padding: .78rem .95rem;
   cursor: pointer;
+}
+
+button:disabled, input:disabled {
+  cursor: not-allowed;
+  opacity: .6;
 }
 
 .answer-help {
