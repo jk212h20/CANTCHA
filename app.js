@@ -14,8 +14,8 @@ form.addEventListener("submit", (event) => {
   const ok = normalize(guess.value) === EXPECTED;
   status.className = "status " + (ok ? "ok" : "no");
   status.textContent = ok
-    ? "Human enough. You saw the intended sentence."
-    : "Not quite. Watch again and type the wrong word from the original line.";
+    ? "Human enough. You supplied the intended word."
+    : "Not quite. Do not copy the incorrect word in the video—type the word that should be there instead.";
   if (ok) guess.setAttribute("readonly", "readonly");
 });
 

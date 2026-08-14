@@ -10,7 +10,7 @@
     <main class="page">
       <p class="brand">CANTCHA</p>
       <h1>Confirm you are human</h1>
-      <p class="lede">Watch the clip. Type the one word that is wrong.</p>
+      <p class="lede">Watch the clip. One word is wrong. Type the word that should be there instead.</p>
 
       <section class="card" aria-label="Verification">
         <div class="clip">
@@ -21,11 +21,12 @@
         </div>
 
         <form id="form" autocomplete="off">
-          <label for="guess">The typo</label>
-          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="one word" required />
+          <label for="guess">The intended word</label>
+          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="what should it say?" required aria-describedby="answer-help" />
           <button type="submit">Verify</button>
         </form>
 
+        <p id="answer-help" class="answer-help">Do not copy the incorrect word shown in the video. Enter the word it was meant to show.</p>
         <p id="status" class="status" role="status"></p>
       </section>
 

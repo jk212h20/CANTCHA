@@ -1,6 +1,6 @@
 # CANTCHA
 
-A tiny video CAPTCHA: watch the four-second clip and type the one word that is wrong.
+A tiny video CAPTCHA: watch the four-second clip, spot the incorrect word, and type the word that should have appeared instead.
 
 ## Run locally
 

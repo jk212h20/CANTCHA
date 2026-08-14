@@ -41,7 +41,7 @@ h1 {
   letter-spacing: -.03em;
 }
 
-.lede, .fine, .hint, .status {
+.lede, .fine, .hint, .answer-help, .status {
   color: var(--muted);
 }
 
@@ -103,9 +103,14 @@ button {
   cursor: pointer;
 }
 
+.answer-help {
+  margin: .65rem 0 0;
+  font-size: .82rem;
+}
+
 .status {
   min-height: 1.4em;
-  margin: .85rem 0 0;
+  margin: .65rem 0 0;
 }
 
 .status.ok { color: var(--ok); }
