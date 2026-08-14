@@ -50,4 +50,4 @@ Keep generated clips outside the repository. Once a clip passes inspection:
 CANTCHA_ADMIN_TOKEN='…' scripts/publish-challenge.sh /path/to/clip.mp4 intendedword "private operator note"
 ```
 
-Publishing atomically makes this the global current video, stores the answer only on the server, clears both player slots, and starts a new race.
+Publishing adds the clip to the private server queue. When either player answers the current round correctly, the server records that winner and promotes the next queued video for both players. Use `--now` only when intentionally replacing the current round and clearing the queue.

@@ -2,7 +2,7 @@
 
 A two-player video word-repair race. A four-second clip depicts a sentence after a one-letter typo changed one word. Players enter the intended word that should have appeared instead; the first correct answer wins.
 
-There are no accounts or rooms. The site has one global current challenge and at most two player slots per round. Publishing a new challenge resets the race.
+There are no accounts or rooms. The site has one global current challenge and at most two player slots. Uploaded rounds wait in a private queue; a correct answer automatically advances both players to the next video.
 
 ## Run locally
 
@@ -25,7 +25,13 @@ export CANTCHA_ADMIN_TOKEN='the same secret configured on Railway'
 scripts/publish-challenge.sh /path/to/new-clip.mp4 intendedword
 ```
 
-The authenticated upload atomically replaces the global challenge and starts a fresh two-player race. Neither the answer nor uploaded video is added to GitHub or exposed by the public challenge API.
+The authenticated upload appends to the private queue by default. Use `--now` before the video path to replace the current round and clear the queue. Neither answers nor uploaded videos are added to GitHub or exposed by the public challenge API.
+
+Inspect queue metadata without exposing answers:
+
+```bash
+scripts/queue-status.sh
+```
 
 See [CLIP_BRIEF.md](CLIP_BRIEF.md) for generation and rejection criteria.
 

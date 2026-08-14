@@ -32,15 +32,22 @@ function freshState() {
       createdAt: new Date().toISOString(),
       note: "Original challenge",
     } : null,
+    queue: [],
     players: [],
     winner: null,
+    previousWinner: null,
   };
 }
 
 function loadState() {
   try {
     const parsed = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
-    if (parsed?.challenge?.id && parsed?.challenge?.answer && parsed?.challenge?.video) return parsed;
+    if (parsed?.challenge?.id && parsed?.challenge?.answer && parsed?.challenge?.video) {
+      parsed.queue = Array.isArray(parsed.queue) ? parsed.queue : [];
+      parsed.players = Array.isArray(parsed.players) ? parsed.players : [];
+      parsed.previousWinner ||= null;
+      return parsed;
+    }
   } catch {}
   return freshState();
 }
@@ -122,6 +129,11 @@ function publicState(playerId) {
       label: `Player ${state.winner.slot}`,
       wonAt: state.winner.wonAt,
     } : null,
+    previousWinner: state.previousWinner ? {
+      slot: state.previousWinner.slot,
+      label: `Player ${state.previousWinner.slot}`,
+      wonAt: state.previousWinner.wonAt,
+    } : null,
   };
 }
 
@@ -187,14 +199,27 @@ async function publishChallenge(req, res) {
     });
     if (size < 1024) throw Object.assign(new Error("Video is too small"), { status: 400 });
     await fs.promises.rename(temp, finalPath);
-    state = {
-      challenge: { id, answer, video: finalPath, createdAt: new Date().toISOString(), note: String(req.headers["x-cantcha-note"] || "").slice(0, 200) },
-      players: [],
-      winner: null,
-    };
+    const uploaded = { id, answer, video: finalPath, createdAt: new Date().toISOString(), note: String(req.headers["x-cantcha-note"] || "").slice(0, 200) };
+    const enqueue = String(req.headers["x-cantcha-mode"] || "").toLowerCase() === "enqueue";
+    if (enqueue && state.challenge) {
+      state.queue.push(uploaded);
+    } else {
+      state = {
+        challenge: uploaded,
+        queue: enqueue ? state.queue : [],
+        players: enqueue ? state.players : [],
+        winner: null,
+        previousWinner: null,
+      };
+    }
     await saveState();
-    sendJson(res, 201, { ok: true, challenge: { id, createdAt: state.challenge.createdAt } });
-    pruneVideos(finalPath);
+    sendJson(res, 201, {
+      ok: true,
+      mode: enqueue && state.challenge.id !== id ? "enqueued" : "published",
+      challenge: { id, createdAt: uploaded.createdAt },
+      queueLength: state.queue.length,
+    });
+    pruneVideos();
   } catch (error) {
     fs.promises.rm(temp, { force: true }).catch(() => {});
     if (!res.headersSent) sendJson(res, error.status || 500, { error: error.message || "Upload failed" });
@@ -209,20 +234,44 @@ async function submitGuess(req, res) {
   if (state.winner) return sendJson(res, 200, { correct: false, finished: true, state: publicState(body.playerId) });
   if (normalize(body.guess) !== state.challenge.answer) return sendJson(res, 200, { correct: false, finished: false, state: publicState(body.playerId) });
 
-  state.winner = { playerId: player.id, slot: player.slot, wonAt: new Date().toISOString() };
+  const win = { playerId: player.id, slot: player.slot, wonAt: new Date().toISOString() };
+  if (state.queue.length) {
+    const completedVideo = state.challenge.video;
+    state.challenge = state.queue.shift();
+    state.winner = null;
+    state.previousWinner = win;
+    await saveState();
+    sendJson(res, 200, { correct: true, finished: false, advanced: true, state: publicState(body.playerId) });
+    if (completedVideo.startsWith(`${DATA_DIR}${path.sep}`)) fs.promises.rm(completedVideo, { force: true }).catch(() => {});
+    return;
+  }
+
+  state.winner = win;
+  state.previousWinner = win;
   await saveState();
-  sendJson(res, 200, { correct: true, finished: true, state: publicState(body.playerId) });
+  sendJson(res, 200, { correct: true, finished: true, advanced: false, state: publicState(body.playerId) });
 }
 
-async function pruneVideos(keepPath) {
+async function pruneVideos() {
   try {
+    const keep = new Set([state.challenge, ...state.queue].filter(Boolean).map((item) => item.video));
     const files = (await fs.promises.readdir(DATA_DIR))
       .filter((name) => name.endsWith(".mp4"))
       .map((name) => path.join(DATA_DIR, name));
-    const ranked = await Promise.all(files.map(async (file) => ({ file, mtime: (await fs.promises.stat(file)).mtimeMs })));
-    ranked.sort((a, b) => b.mtime - a.mtime);
-    for (const item of ranked.slice(3)) if (item.file !== keepPath) await fs.promises.rm(item.file, { force: true });
+    for (const file of files) if (!keep.has(file)) await fs.promises.rm(file, { force: true });
   } catch (error) { console.error("Could not prune old videos:", error); }
+}
+
+function adminState(req, res) {
+  if (!ADMIN_TOKEN || req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+    return sendJson(res, 401, { error: "Unauthorized" }, { "WWW-Authenticate": "Bearer" });
+  }
+  return sendJson(res, 200, {
+    current: state.challenge ? { id: state.challenge.id, createdAt: state.challenge.createdAt, note: state.challenge.note } : null,
+    queued: state.queue.map((item, index) => ({ position: index + 1, id: item.id, createdAt: item.createdAt, note: item.note })),
+    playersConnected: state.players.length,
+    winner: state.winner ? { slot: state.winner.slot, wonAt: state.winner.wonAt } : null,
+  });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -230,6 +279,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
     if (url.pathname === "/healthz") return sendJson(res, 200, { ok: true, challenge: Boolean(state.challenge) });
     if (req.method === "GET" && url.pathname === "/api/challenge") return sendJson(res, 200, publicState(url.searchParams.get("player")));
+    if (req.method === "GET" && url.pathname === "/api/admin/queue") return adminState(req, res);
     if (req.method === "POST" && url.pathname === "/api/guess") return await submitGuess(req, res);
     if (req.method === "PUT" && url.pathname === "/api/admin/challenge") return await publishChallenge(req, res);
     if (["GET", "HEAD"].includes(req.method) && url.pathname.startsWith("/api/video/")) {

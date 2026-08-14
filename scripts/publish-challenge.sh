@@ -3,9 +3,10 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: scripts/publish-challenge.sh VIDEO.mp4 ANSWER [NOTE]
+Usage: scripts/publish-challenge.sh [--now] VIDEO.mp4 ANSWER [NOTE]
 
-Publishes a new global challenge. ANSWER is the intended word that is absent
+Enqueues a challenge by default. --now immediately replaces the current round
+and clears the queue. ANSWER is the intended word that is absent
 from the typo scene. The answer is sent in a protected request header and is
 never committed to GitHub or returned to players.
 
@@ -16,6 +17,8 @@ EOF
   exit 2
 }
 
+mode=enqueue
+if [[ ${1:-} == "--now" ]]; then mode=publish; shift; fi
 [[ $# -ge 2 && $# -le 3 ]] || usage
 video=$1
 answer=$2
@@ -36,8 +39,9 @@ response=$(curl --fail-with-body --silent --show-error \
   --header "Content-Type: video/mp4" \
   --header "X-Cantcha-Answer: $answer" \
   --header "X-Cantcha-Note: $note" \
+  --header "X-Cantcha-Mode: $mode" \
   --data-binary "@$video" \
   "$url/api/admin/challenge")
 
 printf '%s\n' "$response"
-printf 'Published %s-second challenge to %s\n' "$duration" "$url" >&2
+printf '%s %s-second challenge at %s\n' "$mode" "$duration" "$url" >&2

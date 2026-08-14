@@ -56,9 +56,11 @@ function render(data) {
     guess.disabled = true;
     submit.disabled = true;
   } else {
-    race.textContent = data.playersConnected < 2
-      ? "Waiting for Player 2. You can still submit."
-      : "Both players are here. First correct answer wins.";
+    race.textContent = data.previousWinner
+      ? `${data.previousWinner.label} got the last one first.`
+      : data.playersConnected < 2
+        ? "Waiting for Player 2."
+        : "";
     guess.disabled = false;
     submit.disabled = false;
   }
@@ -96,7 +98,11 @@ form.addEventListener("submit", async (event) => {
       }),
     });
     render(result.state);
-    if (!result.correct && !result.finished) {
+    if (result.correct && result.advanced) {
+      showMessage("Correct. Next video.", "ok");
+      guess.value = "";
+      submit.disabled = false;
+    } else if (!result.correct && !result.finished) {
       showMessage("Not the intended word. Watch again and try another repair.", "no");
       guess.select();
       submit.disabled = false;
