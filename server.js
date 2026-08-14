@@ -201,7 +201,11 @@ async function publishChallenge(req, res) {
     await fs.promises.rename(temp, finalPath);
     const uploaded = { id, answer, video: finalPath, createdAt: new Date().toISOString(), note: String(req.headers["x-cantcha-note"] || "").slice(0, 200) };
     const enqueue = String(req.headers["x-cantcha-mode"] || "").toLowerCase() === "enqueue";
-    if (enqueue && state.challenge) {
+    if (enqueue && state.challenge && state.winner) {
+      state.previousWinner = state.winner;
+      state.challenge = uploaded;
+      state.winner = null;
+    } else if (enqueue && state.challenge) {
       state.queue.push(uploaded);
     } else {
       state = {
@@ -215,7 +219,7 @@ async function publishChallenge(req, res) {
     await saveState();
     sendJson(res, 201, {
       ok: true,
-      mode: enqueue && state.challenge.id !== id ? "enqueued" : "published",
+      mode: enqueue && state.challenge.id !== id ? "enqueued" : enqueue ? "advanced" : "published",
       challenge: { id, createdAt: uploaded.createdAt },
       queueLength: state.queue.length,
     });
