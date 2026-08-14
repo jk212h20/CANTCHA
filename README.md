@@ -7,7 +7,7 @@ There are no accounts or rooms. The site has one global current challenge and at
 ## Run locally
 
 ```bash
-export INITIAL_ANSWER=kicking
+export INITIAL_ANSWER=licking
 export CANTCHA_ADMIN_TOKEN=local-secret
 npm start
 ```
