@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CANTCHA</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <p class="brand">CANTCHA</p>
+      <h1>Confirm you are human</h1>
+      <p class="lede">Watch the clip. Type the one word that is wrong.</p>
+
+      <section class="card" aria-label="Verification">
+        <div class="clip">
+          <video id="clip" playsinline muted loop controls preload="auto">
+            <source src="./clip.mp4" type="video/mp4" />
+          </video>
+          <p class="hint">4 seconds. Sound off on purpose.</p>
+        </div>
+
+        <form id="form" autocomplete="off">
+          <label for="guess">The typo</label>
+          <input id="guess" name="guess" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="one word" required />
+          <button type="submit">Verify</button>
+        </form>
+
+        <p id="status" class="status" role="status"></p>
+      </section>
+
+      <p class="fine">A new kind of captcha. Completely Automated Public Turing test to tell Computers and Humans Apart, except the computer already failed the spelling.</p>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
